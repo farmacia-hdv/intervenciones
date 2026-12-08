@@ -47,7 +47,7 @@ button{font:inherit;font-weight:600;color:#0F2E2A;background:#C9F26B;border:0;bo
   window.addEventListener("message",function(e){
     if(!C.ORIGENES||!C.ORIGENES.test(e.origin)||!e.data||typeof e.data.if!=="string")return;
     if(e.data.if==="listo"){var k=leer();if(k&&e.source)e.source.postMessage({if:"clave",clave:k},e.origin);}
-    else if(e.data.if==="guardar"&&/^[A-Za-z0-9-]{4,16}$/.test(String(e.data.clave||""))){try{localStorage.setItem(LLAVE,String(e.data.clave));}catch(x){}}
+    else if(e.data.if==="guardar"&&/^[^\u0000-\u001f]{4,120}$/.test(String(e.data.clave||""))){try{localStorage.setItem(LLAVE,String(e.data.clave));}catch(x){}}
     else if(e.data.if==="borrar"){try{localStorage.removeItem(LLAVE);}catch(x){}}
   });
   if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
