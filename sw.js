@@ -1,6 +1,6 @@
 // Guarda solo el cascaron (esta pagina, icono y manifiesto). Los datos nunca se guardan en el telefono:
 // la app de Apps Script se carga siempre de la red.
-var CACHE = "if-hdv-v1";
+var CACHE = "if-hdv-v2";
 var ARCHIVOS = ["./", "index.html", "config.js", "manifest.webmanifest", "iconos/icono-192.png", "iconos/icono-512.png"];
 self.addEventListener("install", function (e) { e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ARCHIVOS); })); self.skipWaiting(); });
 self.addEventListener("activate", function (e) {
