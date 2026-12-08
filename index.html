@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Intervenciones farmacéuticas HDV</title>
+<meta name="theme-color" content="#14284B">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="iconos/icono-192.png">
+<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Intervenciones">
+<style>
+html,body{height:100%;margin:0;background:#14284B;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#fff;overflow:hidden}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#F2F4F8;opacity:0;transition:opacity .25s}
+iframe.ok{opacity:1}
+#inicio{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;
+ background:linear-gradient(135deg,#14284B,#1F3864)}
+#inicio img{width:96px;height:96px;border-radius:22px;box-shadow:0 12px 30px rgba(0,0,0,.3)}
+#inicio h1{font-size:20px;margin:6px 0 0;font-weight:650;letter-spacing:-.01em}
+#inicio p{margin:0;opacity:.75;font-size:13px;max-width:300px}
+#estado{min-height:20px}
+.giro{width:26px;height:26px;border-radius:50%;border:3px solid rgba(255,255,255,.25);border-top-color:#fff;animation:g 0.9s linear infinite}
+@keyframes g{to{transform:rotate(360deg)}}
+button{font:inherit;font-weight:600;color:#14284B;background:#fff;border:0;border-radius:10px;padding:11px 18px;min-height:44px}
+.o{display:none!important}
+</style></head><body>
+<div id="inicio"><img src="iconos/icono-192.png" alt=""><h1>Intervenciones farmacéuticas</h1><p>Servicio Farmacéutico · HDV E.S.E.</p>
+ <div class="giro" id="giro"></div><p id="estado"></p><button id="reintentar" class="o">Reintentar</button></div>
+<iframe id="app" title="Intervenciones farmacéuticas" allow="clipboard-write"></iframe>
+<script src="config.js"></script>
+<script>
+(function(){
+  var C=window.IF_CONFIG||{},marco=document.getElementById("app"),estado=document.getElementById("estado"),giro=document.getElementById("giro"),btn=document.getElementById("reintentar");
+  var LLAVE="if-hdv-clave";
+  function leer(){try{return localStorage.getItem(LLAVE)||"";}catch(e){return "";}}
+  function aviso(t,reintento){estado.textContent=t;giro.className=t?"giro o":"giro";btn.className=reintento?"":"o";}
+  function cargar(){
+    if(!C.URL_APP||!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(C.URL_APP)&&!C.PRUEBA){aviso("Falta configurar la dirección de la app (config.js).");return;}
+    if(!navigator.onLine){aviso("Sin conexión. La app necesita internet para registrar.",true);return;}
+    aviso("");marco.className="";marco.src=C.URL_APP;
+  }
+  marco.addEventListener("load",function(){if(marco.src)marco.className="ok";});
+  btn.onclick=cargar;window.addEventListener("online",function(){if(marco.className!=="ok")cargar();});
+  window.addEventListener("offline",function(){if(marco.className!=="ok")aviso("Sin conexión. La app necesita internet para registrar.",true);});
+  // Puente del codigo de acceso: lo recuerda esta pagina (no el marco), y solo se entrega a la app de Apps Script.
+  window.addEventListener("message",function(e){
+    if(!C.ORIGENES||!C.ORIGENES.test(e.origin)||!e.data||typeof e.data.if!=="string")return;
+    if(e.data.if==="listo"){var k=leer();if(k&&e.source)e.source.postMessage({if:"clave",clave:k},e.origin);}
+    else if(e.data.if==="guardar"&&/^[A-Za-z0-9-]{4,16}$/.test(String(e.data.clave||""))){try{localStorage.setItem(LLAVE,String(e.data.clave));}catch(x){}}
+    else if(e.data.if==="borrar"){try{localStorage.removeItem(LLAVE);}catch(x){}}
+  });
+  if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
+  cargar();
+})();
+</script></body></html>
