@@ -79,7 +79,10 @@ button{font:inherit;font-weight:600;color:#0F1828;background:#7ED3FF;border:0;bo
     var ua=navigator.userAgent||"",esIos=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
     var incrustado=/FBAN|FBAV|Instagram|WhatsApp|Line\/|GSA\//.test(ua);
     var esAndroid=/Android/.test(ua),vistaWeb=esAndroid&&/; wv\)/.test(ua),esperaAnd=null;
-    function cerrada(){try{return sessionStorage.getItem("if-instalar")==="no";}catch(e){return false;}}
+    // Ya instalada: se recuerda en este navegador (Android comparte la memoria entre Chrome y la app; en iPhone Safari no puede saberlo).
+    function recordar(){try{localStorage.setItem("if-instalada","1");}catch(e){}}
+    if(instalada)recordar();
+    function cerrada(){try{return sessionStorage.getItem("if-instalar")==="no"||localStorage.getItem("if-instalada")==="1";}catch(e){return false;}}
     function mostrar(){if(!instalada&&!cerrada())caja.className="";}
     function insignia(id,txt){document.getElementById(id).setAttribute("class","");document.getElementById("so-t").textContent=txt;document.getElementById("ins-so").className="";}
     function ocultar(){caja.className="o";}
@@ -98,8 +101,8 @@ button{font:inherit;font-weight:600;color:#0F1828;background:#7ED3FF;border:0;bo
     }
     window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();evento=e;clearTimeout(esperaAnd);and.className="o";si.className="";mostrar();});
     si.onclick=function(){if(!evento)return;var ev=evento;evento=null;si.disabled=true;ev.prompt();
-      (ev.userChoice||Promise.resolve({})).then(function(r){si.disabled=false;if(r&&r.outcome==="accepted"){si.className="o";no.className="o";t.textContent="App instalada";p.textContent="Ábrala desde el ícono de Gio en su pantalla de inicio.";}else{si.className="o";no.textContent="Seguir en el navegador";p.textContent="No se instaló. Puede hacerlo después desde el menú ⋮ de Chrome, «Instalar app».";}});};
-    window.addEventListener("appinstalled",function(){clearTimeout(esperaAnd);and.className="o";si.className="o";no.className="o";t.textContent="App instalada";p.textContent="Ábrala desde el ícono de Gio en su pantalla de inicio.";caja.className="";});
+      (ev.userChoice||Promise.resolve({})).then(function(r){si.disabled=false;if(r&&r.outcome==="accepted"){recordar();si.className="o";no.className="o";t.textContent="App instalada";p.textContent="Ábrala desde el ícono de Gio en su pantalla de inicio.";}else{si.className="o";no.textContent="Seguir en el navegador";p.textContent="No se instaló. Puede hacerlo después desde el menú ⋮ de Chrome, «Instalar app».";}});};
+    window.addEventListener("appinstalled",function(){recordar();clearTimeout(esperaAnd);and.className="o";si.className="o";no.className="o";t.textContent="App instalada";p.textContent="Ábrala desde el ícono de Gio en su pantalla de inicio.";caja.className="";});
   })();
   if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
   cargar();
