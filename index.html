@@ -37,14 +37,17 @@ button{font:inherit;font-weight:600;color:#0F1828;background:#7ED3FF;border:0;bo
 #instalar li b{color:#7ED3FF;font-weight:700}
 #ins-si{width:100%;max-width:330px;margin-top:26px;min-height:60px;font-size:19px;font-weight:800;text-transform:uppercase;letter-spacing:.02em;border:2px solid #0F1828;box-shadow:6px 6px 0 #2563D9}
 #ins-si:active{transform:translate(3px,3px);box-shadow:3px 3px 0 #2563D9}
+#ins-so{display:inline-flex;align-items:center;gap:8px;margin-top:26px;padding:6px 12px 6px 10px;border:1.5px solid #7ED3FF;border-radius:4px;font-size:14px;font-weight:700;color:#7ED3FF}#ins-so.o{display:none}#ins-so svg{width:20px;height:20px}#ins-so svg.o{display:none}#ins-so+h2{margin-top:14px}
 #ins-no{background:none;color:#fff;opacity:.7;font-weight:500;text-decoration:underline;margin-top:14px}
 @media (prefers-reduced-motion:reduce){#instalar .ic{animation:none}}
 </style></head><body>
 <div id="inicio"><img src="iconos/icono-192.png" alt=""><h1>Intervenciones farmacéuticas</h1><p>Servicio Farmacéutico · HDV E.S.E.</p>
  <div class="giro" id="giro"><i></i></div><p id="estado"></p><button id="reintentar" class="o">Reintentar</button></div>
 <div id="instalar" class="o" role="dialog" aria-modal="true" aria-labelledby="ins-t"><img class="ic" src="iconos/icono-192.png" alt="">
+ <div id="ins-so" class="o"><svg id="so-ios" class="o" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg><svg id="so-and" class="o" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 18a9.5 9.5 0 0 1 19 0z" fill="currentColor"/><path d="M6.2 9.6 4.3 6.4M17.8 9.6l1.9-3.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="7.8" cy="14" r="1.1" fill="#0F1828"/><circle cx="16.2" cy="14" r="1.1" fill="#0F1828"/></svg><span id="so-t"></span></div>
  <h2 id="ins-t">Instale la app en su celular</h2><p id="ins-p">Queda con su ícono en la pantalla de inicio y abre a pantalla completa, sin buscar el enlace.</p>
  <ol id="ins-ios" class="o"><li><span>Toque <b>Compartir</b> <svg viewBox="0 0 24 24" fill="none" stroke="#7ED3FF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg> en la barra de Safari</span></li><li><span>Elija <b>Agregar a inicio</b></span></li><li><span>Toque <b>Agregar</b> y abra la app desde su ícono</span></li></ol>
+ <ol id="ins-and" class="o"><li><span>Toque el menú <b>⋮</b> del navegador, arriba a la derecha</span></li><li><span>Elija <b>Instalar app</b> o <b>Agregar a pantalla principal</b></span></li><li><span>Confirme con <b>Instalar</b> y abra la app desde su ícono</span></li></ol>
  <button id="ins-si" class="o">Instalar app</button><button id="ins-no">Ahora no, seguir en el navegador</button></div>
 <iframe id="app" title="Intervenciones farmacéuticas" allow="clipboard-write" credentialless></iframe>
 <script src="config.js"></script>
@@ -71,25 +74,32 @@ button{font:inherit;font-weight:600;color:#0F1828;background:#7ED3FF;border:0;bo
   });
   // Aviso para instalar: sale al abrir en el navegador; no sale dentro de la app instalada. Se puede cerrar y vuelve en la siguiente visita.
   (function(){
-    var caja=document.getElementById("instalar"),si=document.getElementById("ins-si"),no=document.getElementById("ins-no"),ios=document.getElementById("ins-ios"),p=document.getElementById("ins-p"),t=document.getElementById("ins-t"),evento=null;
+    var caja=document.getElementById("instalar"),si=document.getElementById("ins-si"),no=document.getElementById("ins-no"),ios=document.getElementById("ins-ios"),and=document.getElementById("ins-and"),p=document.getElementById("ins-p"),t=document.getElementById("ins-t"),evento=null;
     var instalada=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;
     var ua=navigator.userAgent||"",esIos=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
     var incrustado=/FBAN|FBAV|Instagram|WhatsApp|Line\/|GSA\//.test(ua);
+    var esAndroid=/Android/.test(ua),vistaWeb=esAndroid&&/; wv\)/.test(ua),esperaAnd=null;
     function cerrada(){try{return sessionStorage.getItem("if-instalar")==="no";}catch(e){return false;}}
     function mostrar(){if(!instalada&&!cerrada())caja.className="";}
+    function insignia(id,txt){document.getElementById(id).setAttribute("class","");document.getElementById("so-t").textContent=txt;document.getElementById("ins-so").className="";}
     function ocultar(){caja.className="o";}
     no.onclick=function(){try{sessionStorage.setItem("if-instalar","no");}catch(e){}ocultar();};
     if(instalada)return;
-    if(esIos){
+    if(esIos){insignia("so-ios",/iPad|Macintosh/.test(ua)?"iPad":"iPhone");
       if(incrustado){p.textContent="Para instalarla, abra este enlace en Safari: toque los tres puntos o el ícono de brújula y elija «Abrir en Safari».";}
       else{ios.className="";if(/CriOS|FxiOS|EdgiOS/.test(ua))ios.querySelector("span").firstChild.nodeValue="Toque ";}
       if(/CriOS|FxiOS|EdgiOS/.test(ua)){var s1=ios.querySelector("li span");s1.lastChild.nodeValue=" junto a la dirección";}
       mostrar();return;
     }
-    window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();evento=e;si.className="";mostrar();});
+    // Android: Chrome avisa con beforeinstallprompt. Si no llega (Firefox, navegador de WhatsApp u otra app, o Chrome que aun no la ofrece), salen los pasos a mano.
+    if(esAndroid){insignia("so-and","Android");
+      if(incrustado||vistaWeb){p.textContent="Para instalarla, abra este enlace en Chrome: toque los tres puntos ⋮ y elija «Abrir en Chrome».";mostrar();}
+      else esperaAnd=setTimeout(function(){if(evento)return;and.className="";if(!/Chrome\//.test(ua)||/Firefox|SamsungBrowser|OPR\/|EdgA/.test(ua))p.textContent="Queda con su ícono en la pantalla de inicio. Si no ve la opción en este navegador, abra el enlace en Chrome.";mostrar();},3500);
+    }
+    window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();evento=e;clearTimeout(esperaAnd);and.className="o";si.className="";mostrar();});
     si.onclick=function(){if(!evento)return;var ev=evento;evento=null;si.disabled=true;ev.prompt();
       (ev.userChoice||Promise.resolve({})).then(function(r){si.disabled=false;if(r&&r.outcome==="accepted"){si.className="o";no.className="o";t.textContent="App instalada";p.textContent="Ábrala desde el ícono de Gio en su pantalla de inicio.";}else{si.className="o";no.textContent="Seguir en el navegador";p.textContent="No se instaló. Puede hacerlo después desde el menú ⋮ de Chrome, «Instalar app».";}});};
-    window.addEventListener("appinstalled",function(){si.className="o";no.className="o";t.textContent="App instalada";p.textContent="Ábrala desde el ícono de Gio en su pantalla de inicio.";caja.className="";});
+    window.addEventListener("appinstalled",function(){clearTimeout(esperaAnd);and.className="o";si.className="o";no.className="o";t.textContent="App instalada";p.textContent="Ábrala desde el ícono de Gio en su pantalla de inicio.";caja.className="";});
   })();
   if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
   cargar();
